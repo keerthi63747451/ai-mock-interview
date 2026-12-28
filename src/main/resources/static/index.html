@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AI Mock Interview</title>
+  <style>
+    body { font-family: Arial; max-width: 700px; margin: 30px auto;
+           background: #f4f6fb; color: #222; }
+    h2 { color: #2b4eff; }
+    textarea { width: 100%; height: 120px; padding: 10px;
+               box-sizing: border-box; }
+    button { padding: 10px 16px; margin: 10px 8px 10px 0; border: none;
+             border-radius: 6px; background: #2b4eff; color: white;
+             cursor: pointer; }
+    #result, .card { white-space: pre-wrap; background: white;
+                     border-radius: 8px; }
+    #result:not(:empty), .card { padding: 12px; margin: 10px 0;
+                                 border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h2>AI Mock Interview</h2>
+  <button onclick="ask()">New Question</button>
+  <h3 id="question"></h3>
+  <textarea id="answer" placeholder="Unga answer"></textarea>
+  <button onclick="check()">Submit Answer</button>
+  <button onclick="showHistory()">Show History</button>
+  <div id="result"></div>
+  <div id="history"></div>
+
+  <script>
+    const el = id => document.getElementById(id);
+
+    async function ask() {
+      el('question').textContent = 'Loading...';
+      el('answer').value = '';
+      el('result').textContent = '';
+      const res = await fetch('/question');
+      el('question').textContent = await res.text();
+    }
+
+    async function check() {
+      el('result').textContent = 'Checking...';
+      const res = await fetch('/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: el('question').textContent,
+          answer: el('answer').value
+        })
+      });
+      el('result').textContent = await res.text();
+    }
+
+    async function showHistory() {
+      const res = await fetch('/history');
+      const list = await res.json();
+      el('history').innerHTML = '';
+      list.reverse().forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.textContent = 'Q: ' + a.question +
+          '\n\nYour answer: ' + a.answer +
+          '\n\n' + a.feedback;
+        el('history').appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
